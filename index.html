@@ -109,6 +109,19 @@
   .features li b { font-weight: 600; }
   .features li span.sub { color: var(--text-dim); display: block; font-size: 12px; margin-top: 1px; }
 
+  .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
+  .action-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+    padding: 15px 14px; text-align: left; cursor: pointer;
+    font-family: 'Inter', sans-serif; color: var(--text);
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .action-card:active { transform: scale(0.97); border-color: var(--accent); }
+  .action-card .ico { font-size: 20px; margin-bottom: 4px; }
+  .action-card .a-title { font-weight: 600; font-size: 14px; }
+  .action-card .a-sub { color: var(--text-dim); font-size: 11.5px; line-height: 1.35; }
+
   .spacer { flex: 1; min-height: 16px; }
 
   .cta {
@@ -168,12 +181,28 @@
     </div>
   </div>
 
-  <ul class="features">
-    <li><span class="ico">💎</span><div><b>Баланс и токены</b><span class="sub">TON, USDT и остальные жетоны с курсом в USD</span></div></li>
-    <li><span class="ico">🖼</span><div><b>NFT и коллекции</b><span class="sub">какие есть сейчас и что было раньше</span></div></li>
-    <li><span class="ico">📰</span><div><b>История операций</b><span class="sub">переводы, покупки, продажи — с адресами и временем</span></div></li>
-    <li><span class="ico">📄</span><div><b>HTML-отчёт</b><span class="sub">полная версия для сохранения и пересылки</span></div></li>
-  </ul>
+  <div class="actions-grid">
+    <button class="action-card" data-action="analyze">
+      <span class="ico">🔍</span>
+      <span class="a-title">Анализ кошелька</span>
+      <span class="a-sub">баланс, токены, NFT, история</span>
+    </button>
+    <button class="action-card" data-action="watch">
+      <span class="ico">👁</span>
+      <span class="a-title">Слежка</span>
+      <span class="a-sub">уведомления о новых операциях</span>
+    </button>
+    <button class="action-card" data-action="history">
+      <span class="ico">📜</span>
+      <span class="a-title">История</span>
+      <span class="a-sub">твои прошлые проверки</span>
+    </button>
+    <button class="action-card" data-action="profile">
+      <span class="ico">👤</span>
+      <span class="a-title">Профиль</span>
+      <span class="a-sub">статистика использования</span>
+    </button>
+  </div>
 
   <div class="spacer"></div>
 
@@ -186,26 +215,36 @@
   </footer>
 </main>
 <script>
-  var BOT_LINK = 'https://t.me/AnalizCryptoRobot';
+  var BOT_USERNAME = 'AnalizCryptoRobot';
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
   if (tg) {
     try {
       tg.ready();
       tg.expand();
-      // подстраиваемся под тему клиента, если она доступна
       if (tg.themeParams && tg.themeParams.bg_color) {
         document.documentElement.style.setProperty('--bg', tg.themeParams.bg_color);
       }
     } catch (e) { /* игнорируем — работаем как обычная веб-страница */ }
   }
 
-  document.getElementById('openBotBtn').addEventListener('click', function () {
+  function openBot(startParam) {
+    var link = 'https://t.me/' + BOT_USERNAME + (startParam ? ('?start=' + startParam) : '');
     if (tg && typeof tg.openTelegramLink === 'function') {
-      tg.openTelegramLink(BOT_LINK);
+      tg.openTelegramLink(link);
     } else {
-      window.location.href = BOT_LINK;
+      window.location.href = link;
     }
+  }
+
+  document.getElementById('openBotBtn').addEventListener('click', function () {
+    openBot('');
+  });
+
+  document.querySelectorAll('.action-card').forEach(function (card) {
+    card.addEventListener('click', function () {
+      openBot(card.getAttribute('data-action'));
+    });
   });
 </script>
 </body>
